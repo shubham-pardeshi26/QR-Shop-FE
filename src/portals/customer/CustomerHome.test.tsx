@@ -46,13 +46,13 @@ describe("CustomerHome", () => {
     expect(await screen.findByText("Bob's Cafe")).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText(/your name/i), "Ada");
-    await userEvent.type(screen.getByLabelText(/phone/i), "+15550001");
+    await userEvent.type(screen.getByLabelText(/phone/i), "5550001234");
     await userEvent.click(screen.getByRole("button", { name: /start playing/i }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/public/s/cafe/register", {
         name: "Ada",
-        phone: "+15550001",
+        phone: "5550001234",
       }),
     );
 

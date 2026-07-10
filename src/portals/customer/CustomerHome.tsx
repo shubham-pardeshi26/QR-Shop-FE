@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button, Card, ErrorText, Field, GhostButton, Spinner, TextInput } from "../../components/ui";
 import GameHost from "../../games/GameHost";
 import { api } from "../../lib/api";
+import { setCustomerToken } from "../../lib/customerSession";
 import { errorMessage } from "../../lib/errors";
 import type { GamePublic, PlayResult, ShopWithGames, StartOut } from "../../lib/types";
 
@@ -61,28 +62,46 @@ function RegisterForm({ slug, onDone }: { slug: string; onDone: () => void }) {
   const [error, setError] = useState<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: async () => api.post(`/public/s/${slug}/register`, form),
-    onSuccess: () => onDone(),
+    mutationFn: async () =>
+      (await api.post<{ session_token?: string }>(`/public/s/${slug}/register`, form)).data,
+    onSuccess: (data) => {
+      if (data.session_token) setCustomerToken(data.session_token);
+      onDone();
+    },
     onError: (e: unknown) => setError(errorMessage(e)),
   });
 
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!form.name.trim()) {
+      setError("Please enter your name");
+      return;
+    }
+    if (form.phone.length !== 10) {
+      setError("Please enter a valid 10-digit phone number");
+      return;
+    }
+    setError(null);
+    mutation.mutate();
+  }
+
   return (
     <Card>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          mutation.mutate();
-        }}
-        className="space-y-3"
-      >
+      <form onSubmit={onSubmit} className="space-y-3">
         <Field label="Your name">
           <TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         </Field>
         <Field label="Phone number">
           <TextInput
             type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            maxLength={10}
+            placeholder="10-digit number"
             value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })
+            }
             required
           />
         </Field>
