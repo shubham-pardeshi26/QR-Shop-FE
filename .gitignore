@@ -1,0 +1,17 @@
+# Secrets / local env (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Node / Vite
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/

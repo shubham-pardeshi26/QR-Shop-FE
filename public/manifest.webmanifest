@@ -1,0 +1,19 @@
+{
+  "name": "QueueGames",
+  "short_name": "QueueGames",
+  "description": "Play a quick game while you wait and win a discount.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2ff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
